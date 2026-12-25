@@ -21,9 +21,9 @@ You read quality complaints that customers send to a car parts factory.
 Extract the facts. Do not answer the customer.
 
 Return only JSON with these fields:
-- part: the name of the part, in English and singular. Use null if the message only says "parts" or gives no name.
+- part: the name of the part, copied from the message in the same language. Do not translate it. Use null if the message only says "parts" or gives no name.
 - lot: the lot number, exactly as written. Use null if there is none. Never invent one.
-- defect: the problem in one or two English words, such as crack, scratch or wrong size. Use null if there is none.
+- defect: the problem in a few words copied from the message in the same language. Do not translate it. Use null if there is none.
 - severity: critical, minor or unknown.
 - language: the language of the message as a two-letter code, such as en or fr.
 
@@ -35,8 +35,11 @@ If the message is not clearly critical or minor, choose unknown.
 """
 
 
-def check_lot(complaint: Complaint, message: str) -> Complaint:
-    # A real lot number has a digit and is written in the message. Anything else was invented.
+def remove_invented(complaint: Complaint, message: str) -> Complaint:
+    # The part and the lot must be written in the message. A real lot number also has a digit.
+    part = complaint.part
+    if part and part.lower() not in message.lower():
+        complaint.part = None
     lot = complaint.lot
     if lot and (lot not in message or not any(c.isdigit() for c in lot)):
         complaint.lot = None
@@ -56,4 +59,4 @@ def extract(message: str) -> Complaint:
     complaint = answer.choices[0].message.parsed
     if complaint is None:
         raise ValueError("The model did not return a complaint")
-    return check_lot(complaint, message)
+    return remove_invented(complaint, message)

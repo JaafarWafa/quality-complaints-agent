@@ -8,7 +8,14 @@ import sys
 from app.extract import extract
 from app.rules import choose_route
 
-FIELDS = ("lot", "severity", "route", "language")
+FIELDS = ("part", "lot", "defect", "severity", "route", "language")
+
+
+def is_right(field: str, expected: str | None, found: str | None) -> bool:
+    # The model can copy a few more words than the label, such as "light scratches" for "scratch".
+    if field in ("part", "defect") and expected and found:
+        return expected.lower() in found.lower()
+    return expected == found
 
 
 def main(path: str) -> None:
@@ -19,7 +26,7 @@ def main(path: str) -> None:
         complaint = extract(case["text"])
         found = complaint.model_dump() | {"route": choose_route(complaint)}
         for field in FIELDS:
-            if found[field] == case[field]:
+            if is_right(field, case[field], found[field]):
                 right[field] += 1
             else:
                 print(f"{field}: expected {case[field]}, got {found[field]} | {case['text']}")

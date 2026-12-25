@@ -45,4 +45,13 @@ def test_null_written_as_text_counts_as_missing():
     ],
 )
 def test_invented_lot_is_removed(lot, message, expected):
-    assert extractor.check_lot(Complaint(lot=lot), message).lot == expected
+    assert extractor.remove_invented(Complaint(lot=lot), message).lot == expected
+
+
+@pytest.mark.parametrize(
+    "part, expected",
+    [("Enjoliveurs", "Enjoliveurs"), ("enjoliveur", "enjoliveur"), ("brake pads", None)],
+)
+def test_invented_part_is_removed(part, expected):
+    message = "Rayures légères sur les enjoliveurs du lot N-402."
+    assert extractor.remove_invented(Complaint(part=part), message).part == expected
