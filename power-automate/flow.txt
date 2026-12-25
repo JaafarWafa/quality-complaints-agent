@@ -1,0 +1,31 @@
+SET ApiUrl TO $'''http://localhost:8000/complaints'''
+Display.InputDialog Title: $'''New quality complaint''' Message: $'''Paste the complaint here:''' InputType: Display.InputType.Multiline IsTopMost: True UserInput=> ComplaintText ButtonPressed=> InputButton
+SET RequestData TO { 'text': ComplaintText }
+Variables.ConvertCustomObjectToJson CustomObject: RequestData Json=> RequestJson
+Web.InvokeWebService.InvokeWebService Url: ApiUrl Method: Web.Method.Post Accept: $'''application/json''' ContentType: $'''application/json''' RequestBody: RequestJson ConnectionTimeout: 120 FollowRedirection: True ClearCookies: False FailOnErrorStatus: False EncodeRequestBody: False UserAgent: $'''PowerAutomateDesktop''' Encoding: Web.Encoding.AutoDetect AcceptUntrustedCertificates: False ResponseHeaders=> AnswerHeaders Response=> AnswerText StatusCode=> StatusCode
+IF StatusCode = 200 THEN
+    Variables.ConvertJsonToCustomObject Json: AnswerText CustomObject=> Answer
+    DateTime.GetCurrentDateTime.Local DateTimeFormat: DateTime.DateTimeFormat.DateAndTime CurrentDateTime=> ReadAt
+    Excel.LaunchExcel.LaunchAndOpenUnderExistingProcess Path: $'''C:\\Users\\YOUR_NAME\\Documents\\complaints.xlsx''' Visible: True ReadOnly: False Instance=> ExcelInstance
+    Excel.GetFirstFreeRowOnColumn Instance: ExcelInstance Column: $'''A''' FirstFreeRowOnColumn=> FreeRow
+    Excel.WriteToExcel.WriteCell Instance: ExcelInstance Value: ReadAt Column: $'''A''' Row: FreeRow
+    Excel.WriteToExcel.WriteCell Instance: ExcelInstance Value: ComplaintText Column: $'''B''' Row: FreeRow
+    Excel.WriteToExcel.WriteCell Instance: ExcelInstance Value: Answer.complaint.part Column: $'''C''' Row: FreeRow
+    Excel.WriteToExcel.WriteCell Instance: ExcelInstance Value: Answer.complaint.lot Column: $'''D''' Row: FreeRow
+    Excel.WriteToExcel.WriteCell Instance: ExcelInstance Value: Answer.complaint.defect Column: $'''E''' Row: FreeRow
+    Excel.WriteToExcel.WriteCell Instance: ExcelInstance Value: Answer.complaint.severity Column: $'''F''' Row: FreeRow
+    Excel.WriteToExcel.WriteCell Instance: ExcelInstance Value: Answer.route Column: $'''G''' Row: FreeRow
+    Excel.CloseExcel.CloseAndSave Instance: ExcelInstance
+    IF Answer.route = $'''urgent''' THEN
+        Display.ShowMessageDialog.ShowMessage Title: $'''URGENT complaint''' Message: $'''Part: %Answer.complaint.part%
+Lot: %Answer.complaint.lot%
+Defect: %Answer.complaint.defect%''' Icon: Display.Icon.Warning Buttons: Display.Buttons.OK DefaultButton: Display.DefaultButton.Button1 IsTopMost: True ButtonPressed=> AlertButton
+    ELSE
+        Display.ShowMessageDialog.ShowMessage Title: $'''Complaint read''' Message: $'''Next step: %Answer.route%
+Part: %Answer.complaint.part%
+Lot: %Answer.complaint.lot%
+Defect: %Answer.complaint.defect%''' Icon: Display.Icon.Information Buttons: Display.Buttons.OK DefaultButton: Display.DefaultButton.Button1 IsTopMost: True ButtonPressed=> AlertButton
+    END
+ELSE
+    Display.ShowMessageDialog.ShowMessage Title: $'''The API did not answer''' Message: $'''Status: %StatusCode%''' Icon: Display.Icon.ErrorIcon Buttons: Display.Buttons.OK DefaultButton: Display.DefaultButton.Button1 IsTopMost: True ButtonPressed=> AlertButton
+END
