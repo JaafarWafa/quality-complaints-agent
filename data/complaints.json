@@ -1,5 +1,14 @@
 [
-  {"text": "Two brake brackets from lot B-114 cracked during assembly. We stopped the line.", "lot": "B-114", "severity": "critical"},
-  {"text": "Bonjour, 12 capots du lot C-207 ont des rayures légères.", "lot": "C-207", "severity": "minor"},
-  {"text": "The parts we received yesterday are the wrong size.", "lot": null, "severity": "unknown"}
+  {"text": "Two brake brackets from lot B-114 cracked during assembly. We stopped the line.", "lot": "B-114", "severity": "critical", "route": "urgent", "language": "en"},
+  {"text": "Bonjour, 12 capots du lot C-207 ont des rayures légères.", "lot": "C-207", "severity": "minor", "route": "normal", "language": "fr"},
+  {"text": "The parts we received yesterday are the wrong size.", "lot": null, "severity": "unknown", "route": "ask_details", "language": "en"},
+  {"text": "The hinges from lot H-310 are 2 mm too short.", "lot": "H-310", "severity": "unknown", "route": "ask_details", "language": "en"},
+  {"text": "Un support moteur du lot M-88 s'est cassé pendant le montage.", "lot": "M-88", "severity": "critical", "route": "urgent", "language": "fr"},
+  {"text": "Small paint marks on five door handles, lot D-019. They work normally.", "lot": "D-019", "severity": "minor", "route": "normal", "language": "en"},
+  {"text": "Nous avons un problème avec votre dernière livraison.", "lot": null, "severity": "unknown", "route": "ask_details", "language": "fr"},
+  {"text": "A technician was nearly hurt when a spring from lot S-501 jumped out.", "lot": "S-501", "severity": "critical", "route": "urgent", "language": "en"},
+  {"text": "Les vis du lot V-44 ont un diamètre incorrect.", "lot": "V-44", "severity": "unknown", "route": "ask_details", "language": "fr"},
+  {"text": "The mirror covers have a slightly different colour. I don't have the lot number.", "lot": null, "severity": "minor", "route": "ask_details", "language": "en"},
+  {"text": "Notre production est arrêtée : les connecteurs du lot K-72 ne s'emboîtent pas.", "lot": "K-72", "severity": "critical", "route": "urgent", "language": "fr"},
+  {"text": "Lot P-630: 40 pipes are missing from the box.", "lot": "P-630", "severity": "unknown", "route": "ask_details", "language": "en"}
 ]

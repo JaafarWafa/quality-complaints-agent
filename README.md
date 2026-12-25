@@ -2,7 +2,7 @@
 
 A small Python API that reads a quality complaint written in free text and returns structured JSON, plus the next step to take.
 
-**Work in progress.** The LLM step is not written yet, so `POST /complaints` returns an error for now. All complaints in this project are invented.
+All complaints in this project are invented.
 
 ## How it works
 
@@ -48,9 +48,28 @@ python -m pytest
 
 The tests replace the LLM with a fixed answer, so they need no model. They check the API and the rules, not the quality of the extraction.
 
+## Results
+
+Measured with `llama3.2` (3B, running locally) on 30 invented complaints in French and English:
+
+| Field | Correct |
+| --- | --- |
+| Lot number | 30/30 |
+| Language | 30/30 |
+| Severity | 25/30 |
+| Next step (route) | 25/30 |
+
+What to know about these numbers:
+
+- The model missed 1 of the 10 critical complaints (a stopped production line), so a person still has to check the messages.
+- The model sometimes invented a lot number (28/30 at first). The code now removes any lot number that is not written in the message. This check was added after seeing those two errors in the same 30 complaints.
+- The prompt was adjusted on a separate set of 12 complaints (`data/complaints.json`).
+
+Run it again: `python evaluate.py data/test_complaints.json` (about 7 minutes on 2 CPU cores).
+
 ## Status
 
-- [ ] LLM extraction
-- [ ] Accuracy measured on invented complaints
-- [ ] Power Automate flow
+- [x] LLM extraction
+- [x] Accuracy measured on invented complaints
+- [ ] Power Automate for desktop flow
 - [ ] Copilot Studio agent

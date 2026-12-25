@@ -30,8 +30,17 @@ Return only JSON with these fields:
 How to choose severity:
 - critical: a part is cracked or broken, someone could be hurt, or production stopped.
 - minor: only the look of the part is affected, such as a light scratch.
-- unknown: anything else, or not enough information to decide.
+- unknown: every other problem, such as a wrong size (too short), missing items, or a complaint with no detail.
+If the message is not clearly critical or minor, choose unknown.
 """
+
+
+def check_lot(complaint: Complaint, message: str) -> Complaint:
+    # A real lot number has a digit and is written in the message. Anything else was invented.
+    lot = complaint.lot
+    if lot and (lot not in message or not any(c.isdigit() for c in lot)):
+        complaint.lot = None
+    return complaint
 
 
 def extract(message: str) -> Complaint:
@@ -47,4 +56,4 @@ def extract(message: str) -> Complaint:
     complaint = answer.choices[0].message.parsed
     if complaint is None:
         raise ValueError("The model did not return a complaint")
-    return complaint
+    return check_lot(complaint, message)

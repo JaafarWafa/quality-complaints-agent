@@ -34,3 +34,15 @@ def test_null_written_as_text_counts_as_missing():
     complaint = Complaint(part="null", lot="None", defect="wrong size", severity="minor")
     assert complaint.part is None
     assert complaint.lot is None
+
+
+@pytest.mark.parametrize(
+    "lot, message, expected",
+    [
+        ("C-207", "Rayures sur le lot C-207.", "C-207"),
+        ("L123456", "We are not happy with your last delivery.", None),
+        ("inconnu", "Numéro de lot inconnu.", None),
+    ],
+)
+def test_invented_lot_is_removed(lot, message, expected):
+    assert extractor.check_lot(Complaint(lot=lot), message).lot == expected
