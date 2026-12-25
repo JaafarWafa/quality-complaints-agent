@@ -1,0 +1,5 @@
+[
+  {"text": "Two brake brackets from lot B-114 cracked during assembly. We stopped the line.", "lot": "B-114", "severity": "critical"},
+  {"text": "Bonjour, 12 capots du lot C-207 ont des rayures légères.", "lot": "C-207", "severity": "minor"},
+  {"text": "The parts we received yesterday are the wrong size.", "lot": null, "severity": "unknown"}
+]

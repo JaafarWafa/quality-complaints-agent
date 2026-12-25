@@ -1,0 +1,30 @@
+"""These tests replace the LLM with a fixed answer, so they are fast and need no model."""
+import pytest
+from fastapi.testclient import TestClient
+
+from app import extract as extractor
+from app.main import app
+from app.schema import Complaint
+
+client = TestClient(app)
+
+
+@pytest.mark.parametrize(
+    "complaint, route, missing",
+    [
+        (Complaint(part="brake bracket", lot="B-114", defect="crack", severity="critical"), "urgent", []),
+        (Complaint(defect="crack", severity="critical"), "urgent", ["part", "lot"]),
+        (Complaint(part="cover", lot="C-207", defect="scratch", severity="minor"), "normal", []),
+        (Complaint(defect="dimension", severity="minor"), "ask_details", ["part", "lot"]),
+        (Complaint(part="cover", lot="C-207", defect="other"), "ask_details", []),
+    ],
+)
+def test_route(monkeypatch, complaint, route, missing):
+    monkeypatch.setattr(extractor, "extract", lambda text: complaint)
+    body = client.post("/complaints", json={"text": "any message"}).json()
+    assert body["route"] == route
+    assert body["missing"] == missing
+
+
+def test_empty_message_is_refused():
+    assert client.post("/complaints", json={"text": ""}).status_code == 422
