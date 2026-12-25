@@ -28,3 +28,9 @@ def test_route(monkeypatch, complaint, route, missing):
 
 def test_empty_message_is_refused():
     assert client.post("/complaints", json={"text": ""}).status_code == 422
+
+
+def test_null_written_as_text_counts_as_missing():
+    complaint = Complaint(part="null", lot="None", defect="wrong size", severity="minor")
+    assert complaint.part is None
+    assert complaint.lot is None
