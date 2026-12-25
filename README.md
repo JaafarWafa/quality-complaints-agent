@@ -13,6 +13,17 @@ A small Python API that reads a quality complaint written in free text and retur
    - `ask_details`: the part, lot or defect is missing, or the severity is unknown
    - `normal`: everything else
 
+## Run it in GitHub Codespaces
+
+1. Open the repo on GitHub.
+2. Click **Code > Codespaces > Create codespace on main**.
+3. Wait for the setup to finish. It installs the packages, Ollama and the `llama3.2` model.
+4. Run:
+
+```bash
+uvicorn app.main:app --reload
+```
+
 ## Run it on Windows (PowerShell)
 
 Install [Ollama](https://ollama.com) first. It runs the model for free on your computer.
